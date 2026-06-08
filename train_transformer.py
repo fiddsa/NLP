@@ -37,8 +37,8 @@ def main(config={}):
         'trg': 'va',
         'use_rope': True,
         'use_swig': False,
-        'vocab_size_en': 12000,
-        'vocab_size_vi': 7000,
+        'vocab_size_tr': 12000,
+        'vocab_size_va': 7000,
         'vocab_model_type': 'unigram',
         'num_workers': 4,
 
@@ -48,8 +48,8 @@ def main(config={}):
         'num_dec_layers': 4,
         'ff_hidden_dim': 1536,
         'dropout': 0.1,
-        'max_len_en': 150,
-        'max_len_vi': 180,
+        'max_len_tr': 150,
+        'max_len_va': 180,
         
         'batch_size': 8,
         'num_epochs': 20,
@@ -63,10 +63,6 @@ def main(config={}):
         'beam_size': 5,
         'length_penalty': 0.6,
 
-        # 'model_path': None,
-        # 'spm_en_path': None,
-        # 'spm_vi_path': None,
-        # 'history_path': None,
         'train_tr_path': None,
         'train_va_path': None,
         'valid_tr_path': None,
@@ -99,10 +95,10 @@ def main(config={}):
     print("Building vocabulary...")
 
     with open("temp_train.tr", "w", encoding="utf-8") as f_tr, \
-     open("temp_train.vi", "w", encoding="utf-8") as f_vi:
+     open("temp_train.va", "w", encoding="utf-8") as f_vi:
         for x in train_dataset:
             f_tr.write(x["tr"].strip() + "\n")
-            f_vi.write(x["vi"].strip() + "\n")
+            f_vi.write(x["va"].strip() + "\n")
 
     spm.SentencePieceTrainer.train(
         input="temp_train.tr",
@@ -114,15 +110,15 @@ def main(config={}):
     )
 
     spm.SentencePieceTrainer.train(
-        input="temp_train.vi",
-        model_prefix="spm_vi",
-        vocab_size=CONFIG['vocab_size_vi'],
+        input="temp_train.va",
+        model_prefix="spm_va",
+        vocab_size=CONFIG['vocab_size_va'],
         model_type=CONFIG['vocab_model_type'],
         character_coverage=0.9995,
         pad_id=0, bos_id=1, eos_id=2, unk_id=3
     )
     os.remove("temp_train.tr")
-    os.remove("temp_train.vi")
+    os.remove("temp_train.va")
     
     src_model_path = CONFIG.get(f"spm_{CONFIG['src']}_path") or f"spm_{CONFIG['src']}.model"
     trg_model_path = CONFIG.get(f"spm_{CONFIG['trg']}_path") or f"spm_{CONFIG['trg']}.model"
