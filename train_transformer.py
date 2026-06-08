@@ -33,8 +33,8 @@ def main(config={}):
     print("Device:", device)
 
     CONFIG = {
-        'src': 'en',
-        'trg': 'vi',
+        'src': 'tr',
+        'trg': 'va',
         'use_rope': True,
         'use_swig': False,
         'vocab_size_en': 12000,
